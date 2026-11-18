@@ -12,6 +12,7 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    inputs.silentSDDM.nixosModules.default
     ../../modules/hardware/video/${videoDriver}.nix # Enable gpu drivers defined in flake.nix
     ../../modules/hardware/drives
 
@@ -22,7 +23,7 @@
     # ../../modules/desktop/i3-gaps # Enable i3 window manager
 
     ../../modules/programs/games
-    #../../modules/programs/browser/${browser} # Set browser defined in flake.nix
+    # ../../modules/programs/browser/${browser} # Set browser defined in flake.nix
     ../../modules/programs/terminal/${terminal} # Set terminal defined in flake.nix
     ../../modules/programs/editor/${editor} # Set editor defined in flake.nix
     ../../modules/programs/editor/vscode
@@ -33,10 +34,10 @@
     ../../modules/programs/cli/lazygit
     ../../modules/programs/cli/cava
     ../../modules/programs/cli/btop
-    #../../modules/programs/cli/molt
-    ../../modules/programs/cli/opencode
+    # ../../modules/programs/cli/molt
+    # ../../modules/programs/cli/opencode
     ../../modules/programs/cli/lmstudio
-    #../../modules/programs/cli/codex
+    # ../../modules/programs/cli/codex
     ../../modules/programs/shell/bash
     ../../modules/programs/shell/zsh
     ../../modules/programs/media/discord

@@ -10,6 +10,7 @@
   kbdLayout,
   kbdVariant,
   consoleKeymap,
+  sddmTheme,
   self,
   ...
 }: {
@@ -114,11 +115,7 @@
   # sched_ext ABI this kernel does not provide.
   # With this off the kernel default (EEVDF) is used. To retry sched_ext later,
   # flip enable back on and prefer a different scheduler, e.g. scx_bpfland.
-  services.scx = {
-    enable = false;
-    package = pkgs.scx.rustscheds;
-    scheduler = "scx_lavd"; # https://github.com/sched-ext/scx/blob/main/scheds/rust/README.md
-  };
+  # NOTE: nixpkgs removed `services.scx`; use `services.scx-loader` if retrying.
 
   # manage openrgb
   services.hardware.openrgb.enable = true;
@@ -212,23 +209,35 @@
     # networking.proxy.default = "http://user:password@proxy:port/";
     # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
   };
-  # Enable sddm login manager
-  services.displayManager = {
-    sddm = {
+ 
+  # Enable sddm login manager with the SilentSDDM theme (sets theme, Qt deps and fonts)
+  # Preview the greeter without logging out by running `test-sddm-silent`
+  programs.silentSDDM = {
+    enable = true;
+    theme = sddmTheme;
+    wayland = {
       enable = true;
-      wayland.enable = false;
-      enableHidpi = true;
-      package = pkgs.kdePackages.sddm;
-      theme = "sddm-astronaut-theme";
-      settings.Theme.CursorTheme = "Bibata-Modern-Classic";
-      extraPackages = with pkgs; [
-        kdePackages.qtmultimedia
-        kdePackages.qtsvg
-        kdePackages.qtvirtualkeyboard
-      ];
+      compositor = "kwin";
+    };
+    # SDDM's Qt can't decode JPEG XL, so convert fog.jxl back to PNG
+    backgrounds.fog = pkgs.runCommand "fog.png" {nativeBuildInputs = [pkgs.libjxl];} ''
+      djxl ${../modules/themes/wallpapers/fog.jxl} $out
+    '';
+    settings = {
+      General = {
+        # KWin auto-scales the greeter to 2.0 on the 2880x1920 panel; 0.625 matches Hyprland's 1.25
+        scale = 0.625;
+        # fill keeps the aspect ratio and crops the 2.35:1 image to the 3:2 panel
+        background-fill-mode = "fill";
+      };
+      LockScreen.background = "fog.png";
+      LoginScreen.background = "fog.png";
     };
   };
-  
+  services.displayManager.sddm = {
+    enableHidpi = true;
+    settings.Theme.CursorTheme = "Bibata-Modern-Classic";
+  }; 
 
   # Setup keyring
   services.gnome.gnome-keyring.enable = true;
