@@ -20,6 +20,7 @@
     ../../modules/scripts
 
     ../../modules/desktop/hyprland # Enable hyprland window manager
+    ../../modules/desktop/caelestia # Caelestia shell
     # ../../modules/desktop/i3-gaps # Enable i3 window manager
 
     ../../modules/programs/games
@@ -59,7 +60,6 @@
 
   # Home-manager config
   home-manager.sharedModules = [
-    inputs.caelestia-shell.homeManagerModules.default
     (_: {
       home.packages = with pkgs; [
         # pokego # Overlayed
@@ -76,65 +76,6 @@
         devenv
         pi-coding-agent
       ];
-      programs.caelestia = {
-        enable = true;
-        systemd = {
-          enable = true; # start from compositor manually
-          target = "graphical-session.target";
-          environment = [];
-        };
-        settings = {
-          bar.status = {
-            showBattery = false;
-          };
-          paths.wallpaperDir = "~/NixOS/modules/themes/wallpapers-ca";
-        };
-        extraConfig = builtins.toJSON {
-          general = {
-            apps = {
-              terminal = [ "kitty" ];
-              explorer = [ "thunar" ];
-              playback = [ "mpv" ];
-            };
-          };
-          appearance = {
-            rounding.scale = 0.85;
-          };
-          background = {
-            desktopClock = {
-              enable = true;
-              position = "bottom-right";
-              scale = 1.0;
-            };
-          };
-          bar = {
-            clock.showIcon = true;
-            status = {
-              showAudio = true;
-              showMicrophone = true;
-            };
-            tray.compact = true;
-          };
-          services = {
-            useFahrenheit = false;
-            useTwelveHourClock = false;
-          };
-          launcher = {
-            vimKeybinds = true;
-          };
-          utilities = {
-            toasts = {
-              nowPlaying.enable = true;
-            };
-          };
-        };        
-        cli = {
-          enable = true; # Also add caelestia-cli to path
-          settings = {
-            theme.enableGtk = false;
-          };
-        };
-      };
     })
   ];
   nixpkgs.config.permittedInsecurePackages = [
