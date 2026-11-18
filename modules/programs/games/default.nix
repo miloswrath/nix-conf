@@ -22,6 +22,9 @@
     kdePackages.kdenlive # for video editing
 
     steam-run
+
+    melonds
+    rpcs3
     #wineWowPackages.staging
   ];
   programs = {
