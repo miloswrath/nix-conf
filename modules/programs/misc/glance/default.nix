@@ -13,7 +13,7 @@ in {
     settings = {
       server = {
         host = "127.0.0.1";
-        port = 8280;
+        port = 8080;
       };
 
       # Catppuccin Mocha (HSL): base bg, mauve accent to match gtk catppuccin-mocha-mauve, green/red
