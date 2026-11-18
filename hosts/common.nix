@@ -226,7 +226,7 @@
     settings = {
       General = {
         # KWin auto-scales the greeter to 2.0 on the 2880x1920 panel; 0.625 matches Hyprland's 1.25
-        scale = 0.625;
+        scale = 1.0;
         # fill keeps the aspect ratio and crops the 2.35:1 image to the 3:2 panel
         background-fill-mode = "fill";
       };
