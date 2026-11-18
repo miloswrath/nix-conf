@@ -17,6 +17,7 @@
 
         @import url("https://catppuccin.github.io/discord/dist/catppuccin-mocha-mauve.theme.css");
       '';
+      xdg.configFile."vesktop/settings.json".force = true;
       xdg.configFile."vesktop/settings.json".text = builtins.toJSON {
         notifyAboutUpdates = true;
         autoUpdate = false;
