@@ -7,7 +7,6 @@
   browser,
   terminal,
   locale,
-  timezone,
   kbdLayout,
   kbdVariant,
   consoleKeymap,
@@ -18,6 +17,7 @@
   imports = [
     inputs.home-manager.nixosModules.home-manager
     inputs.nix-index-database.nixosModules.nix-index
+    ../modules/services/auto-timezone
     inputs.silentSDDM.nixosModules.default
     ../modules/hardware/audio
   ];
@@ -156,7 +156,7 @@
   };
 
   # Timezone and locale
-  time.timeZone = timezone;
+  # Timezone is detected at boot by modules/services/auto-timezone
   i18n.defaultLocale = locale;
   i18n.extraLocaleSettings = {
     LC_ADDRESS = locale;

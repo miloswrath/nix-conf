@@ -68,7 +68,7 @@
       defaultPowerProfile = "power-saver"; # power-saver, balanced, performance (Intel power profiles)
       hostname = "zaddy"; # CHOOSE A HOSTNAME HERE
       locale = "en_US.UTF-8"; # CHOOSE YOUR LOCALE
-      timezone = "America/Chicago"; # CHOOSE YOUR TIMEZONE
+      timezone = "America/Chicago"; # Fallback timezone; detected automatically at boot (skipped on VPN)
       kbdLayout = "us"; # CHOOSE YOUR KEYBOARD LAYOUT
       kbdVariant = ""; # CHOOSE YOUR KEYBOARD VARIANT (Can leave empty)
       consoleKeymap = "us"; # CHOOSE YOUR CONSOLE KEYMAP (Affects the tty?)
