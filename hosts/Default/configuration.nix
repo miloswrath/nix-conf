@@ -45,7 +45,7 @@
     # ../../modules/programs/media/thunderbird
     # ../../modules/programs/media/obs-studio
     ../../modules/programs/media/mpv
-    ../../modules/programs/media/rekordbox
+    # ../../modules/programs/media/rekordbox
     #../../modules/programs/misc/tlp
     ../../modules/programs/misc/thunar
     #../../modules/programs/misc/lact # GPU fan, clock and power configuration
@@ -58,7 +58,7 @@
     ../../modules/programs/misc/glance
   ];
 
-  programs.rekordbox.enable = true;
+  # programs.rekordbox.enable = true;
   nixpkgs.config.allowUnfree = true;
   # Home-manager config
   home-manager.useGlobalPkgs = true;
@@ -88,6 +88,9 @@
         tor
         tor-browser
         monero-gui
+        signal-desktop
+        telegram-desktop
+
         parted
         efibootmgr
 

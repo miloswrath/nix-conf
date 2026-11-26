@@ -110,10 +110,16 @@
   services.resolved.enable = true;
   services.seatd.enable = true;
 
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    package = pkgs.scx.rustscheds;
-    scheduler = "scx_lavd"; # https://github.com/sched-ext/scx/blob/main/scheds/rust/README.md
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "Auto";
+      # Follow the desktop power profile rather than load-driven autopilot.
+      # Leave CPU frequency control to intel_pstate and power-profiles-daemon.
+      # Verify with pgrep -a scx_lavd and compare idle sensors after rebuild.
+      scheds.scx_lavd.auto_mode = ["--autopower" "--no-freq-scaling"];
+    };
   };
 
   # Bootloader.

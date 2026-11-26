@@ -72,6 +72,7 @@ yad \
   "XF86Sleep" "Suspend system" "systemctl suspend" \
   "SUPER Delete" "Exit Hyprland session" "exit" \
   "SUPER W" "Toggle floating window" "togglefloating" \
+  "CTRL ALT P" "Pin window (show on all workspaces)" "pin" \
   "SUPER SHIFT G" "Toggle window group" "togglegroup" \
   "ALT Return" "Toggle fullscreen" "fullscreen" \
   "SUPER ALT L" "Lock screen" "hyprctl dispatch global caelestia:lock" \
