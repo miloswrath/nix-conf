@@ -15,8 +15,6 @@
           extensions = with pkgs.vscode-extensions; [
             bbenoist.nix
             # arrterian.nix-env-selector
-            github.copilot-chat
-            github.copilot
             github.vscode-pull-request-github
             # eamodio.gitlens
             github.vscode-github-actions

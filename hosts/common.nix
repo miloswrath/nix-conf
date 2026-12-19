@@ -264,16 +264,6 @@
     jetbrains-mono
     fira-code
   ];
-  nixpkgs = {
-    overlays = builtins.attrValues outputs.overlays;
-    config = {
-      allowUnfree = true;
-      allowUnfreePredicate = pkg:
-        builtins.elem (lib.getName pkg) [
-          "copilot-language-server"
-        ];
-    };
-  };
 
   environment.sessionVariables = {
     # These are the defaults, and xdg.enable does set them, but due to load
