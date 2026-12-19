@@ -18,6 +18,8 @@ hl.window_rule({ name = "opacity-gcr-prompter",     match = { class = "^(gcr-pro
 hl.window_rule({ name = "opacity-hyprpolkit-title", match = { title = "^(Hyprland Polkit Agent)$" },                            opacity = "0.90 0.90" })
 hl.window_rule({ name = "opacity-firefox",          match = { class = "^(firefox)$" },                                          opacity = "1.00 1.00" })
 hl.window_rule({ name = "opacity-brave",            match = { class = "^(Brave-browser)$" },                                    opacity = "0.90 0.90" })
+hl.window_rule({ name = "opacity-zathura",          match = { class = "^(org.pwmt.zathura)$" },                                 opacity = "0.90 0.90" })
+hl.window_rule({ name = "opacity-foliate",          match = { class = "^(com.github.johnfactotum.Foliate)$" },                  opacity = "0.90 0.90" })
 hl.window_rule({ name = "opacity-thunar",           match = { class = "^(thunar)$" },                                           opacity = "0.80 0.80" })
 hl.window_rule({ name = "opacity-steam",            match = { class = "^(Steam|steam|steamwebhelper)$" },                       opacity = "0.80 0.80" })
 hl.window_rule({ name = "opacity-spotify-class",    match = { class = "^(Spotify)$" },                                          opacity = "0.80 0.80" })

@@ -41,9 +41,9 @@
     ../../modules/programs/media/discord
     ../../modules/programs/media/spicetify
     #../../modules/programs/media/stremio
-    # ../../modules/programs/media/youtube-music
-    # ../../modules/programs/media/thunderbird
-    # ../../modules/programs/media/obs-studio
+    #../../modules/programs/media/youtube-music
+    #../../modules/programs/media/thunderbird
+    #../../modules/programs/media/obs-studio
     ../../modules/programs/media/mpv
     # ../../modules/programs/media/rekordbox
     #../../modules/programs/misc/tlp
@@ -56,6 +56,7 @@
     ../../modules/programs/misc/openconnect-sso
     ../../modules/programs/misc/tds
     ../../modules/programs/misc/glance
+    ../../modules/programs/misc/ereader # Zathura (PDF/DjVu/comics) + Foliate (EPUB/MOBI)
   ];
 
   # programs.rekordbox.enable = true;
@@ -97,8 +98,6 @@
         logiops
       ];
 
-      # enable cursor, the old fashioned way
-      programs.cursor.enable = true;
 
       programs.caelestia = {
         enable = true;
