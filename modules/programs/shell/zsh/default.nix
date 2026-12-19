@@ -39,6 +39,9 @@
           source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
           test -f ~/.config/zsh/.p10k.zsh && source ~/.config/zsh/.p10k.zsh
 
+          # Source MCP Secretes
+          source ~/.config/secrets/mcp.zsh
+
           # Direnv hook
           eval "$(direnv hook zsh)"
 
