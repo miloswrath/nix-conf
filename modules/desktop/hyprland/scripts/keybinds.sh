@@ -43,7 +43,7 @@ yad \
   "SUPER SHIFT S" "Launch spotify" "spotify" \
   "SUPER SHIFT Y" "Launch YouTube Music" "youtube-music" \
   "CTRL ALT Delete" "Open system monitor" "$_terminal -e 'btop'" \
-  "SUPER A" "Toggle launcher" "hyprctl dispatch global caelestia:launcher" \
+  "SUPER A" "Toggle launcher" "hyprctl dispatch global qs-solo:launcher" \
   "SUPER SPACE" "Launch application menu" "pkill -x rofi || scripts/rofi.sh drun" \
   "SUPER F9" "Enable night mode" "hyprsunset --temperature 3500" \
   "SUPER F10" "Disable night mode" "pkill hyprsunset" \
@@ -75,11 +75,9 @@ yad \
   "CTRL ALT P" "Pin window (show on all workspaces)" "pin" \
   "SUPER SHIFT G" "Toggle window group" "togglegroup" \
   "ALT Return" "Toggle fullscreen" "fullscreen" \
-  "SUPER ALT L" "Lock screen" "hyprctl dispatch global caelestia:lock" \
+  "SUPER ALT L" "Lock screen" "hyprctl dispatch global qs-solo:lock" \
   "SUPER Backspace" "Power menu" "pkill -x wlogout || wlogout -b 4" \
-  "CTRL Escape" "Toggle Waybar" "pkill waybar || waybar" \
-  "SUPER SHIFT N" "Open notification panel" "swaync-client -t -sw" \
-  "SUPER SHIFT Q" "Open notification panel" "swaync-client -t -sw" \
+  "SUPER SHIFT N" "Open notification center" "hyprctl dispatch global qs-solo:notifications" \
   "SUPER Q" "Close active window" "scripts/dontkillsteam.sh" \
   "ALT F4" "Close active window" "scripts/dontkillsteam.sh" \
   "SUPER Z" "Launch emoji picker" "pkill -x rofi || scripts/rofi.sh emoji" \

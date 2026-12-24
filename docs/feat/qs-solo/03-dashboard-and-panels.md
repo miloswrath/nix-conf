@@ -8,7 +8,6 @@ Previous: [Part 2](02-launcher-lock-and-cutover.md). Each step can ship on its o
 
 ### 1. Notification center
 - Popups for new notifications, plus a dedicated panel with history grouped by app, actions, clear all and do not disturb.
-- The shell becomes the notification service, so remove `swaync` in the same commit; only one can run at a time.
 - Point `SUPER+SHIFT+N` at the panel and drop the duplicate `SUPER+SHIFT+Q` bind.
 - Add the notifications panel to the lockscreen, showing app name and count, with message text hidden.
 
@@ -48,6 +47,7 @@ New module: `modules/programs/misc/docker`, replacing the commented-out block in
 - Checks whether Docker is running before asking it anything, so opening the dashboard never starts it. Shows "Docker is off" with a start button instead.
 
 ### 6. Package the shell
+- **Not done yet**, so problems found in testing can be fixed with hot-reload.
 - Set `live = false` so the session runs the Nix store copy, and rebuild.
 - Set it back to `true` whenever you want hot-reload editing again.
 
@@ -58,15 +58,15 @@ New module: `modules/programs/misc/docker`, replacing the commented-out block in
 - [ ] Dashboard doesn't open by accident or over fullscreen, and uses almost no CPU when closed
 - [ ] Lyrics follow the song and fail quietly when offline or not found
 - [ ] After a reboot, Docker is off; opening the dashboard leaves it off
-- [ ] A `restart: always` container that isn't allowlisted stays stopped after a reboot and the next `docker ps`
-- [ ] An allowlisted container starts after a reboot
+- [x] A `restart: always` container that isn't allowlisted stays stopped after a reboot and the next `docker ps`
+- [x] An allowlisted container starts after a reboot
 - [ ] The packaged shell passes the Part 2 lockscreen checks again
 
 ## Later features
 
-- **Calendar editor:** expand a day to add tasks and meetings, saved as local `.ics` files. The Part 3 calendar reads events through its own service, so the editor can be added without rebuilding the view.
+- **Calendar editor:** expand a day to add tasks and meetings, saved as local `.ics` files. It will add its own service for reading events and marking days in the month view.
 - **Replacing rofi and wlogout:** emoji, games, music, clipboard and power menu.
 
-## Please confirm
+## Decided
 
-- The media tab has no audio visualiser. Caelestia has one, but it adds constant motion, which you wanted less of.
+- The media tab has no audio visualiser. It would add constant motion.

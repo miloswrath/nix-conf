@@ -20,9 +20,9 @@ Previous: [Part 1](01-foundation-and-sidebar.md). Next: [Part 3](03-dashboard-an
 
 ### 3. Lockscreen
 - Login and time in the middle, system fetch on one side, now playing on the other. The background is the blurred wallpaper.
-- The notifications panel is added in Part 3, once the shell receives notifications itself.
+- The notifications panel shows app names and counts, never message text.
 - Uses the Wayland session lock (`WlSessionLock`), so the compositor hides the desktop even if the shell crashes.
-- Passwords are checked through a dedicated `security.pam.services.qs-solo` entry.
+- Password and fingerprint are separate PAM services (`qs-solo`, `qs-solo-fingerprint`) running side by side. In one service, the password would wait for the reader to time out.
 - Locking is available over IPC. **Unlocking is not**, so no script can bypass the password.
 - If the shell crashes while locked, systemd restarts it and it locks again. This needs `misc.allow_session_lock_restore` in `settings.lua`.
 
@@ -36,12 +36,10 @@ Do this in one commit, only after the lockscreen checks pass:
 
 - Start `qs-solo` with the session.
 - Point `SUPER+A` and `SUPER+ALT+L` at the new shell, and update `keybinds.sh`.
-- Enable the existing `swaync` module as the default notification service until Part 3. `SUPER+SHIFT+N` already calls it.
+- `swaync` was never needed: Parts 2 and 3 were built together, so the shell handles notifications from the start.
 - Remove the `caelestia-shell` flake input, its Home Manager import, the CLI override and `programs.caelestia`. Refresh with `nix flake lock`, so nothing else is updated.
 - Remove the waybar import and its `CTRL+ESCAPE` bind.
 - Remove the caelestia entries from the glance release list.
-
-Volume and brightness keys keep working, without an on-screen display until Part 3.
 
 ## Checks
 
@@ -65,6 +63,6 @@ Before cutover, caelestia also reacts to `loginctl lock-session`, so stop it for
 
 **Rollback:** choose the previous generation at boot, or revert the cutover commit.
 
-## Please confirm
+## Decided
 
-- Idle behaviour: lock at 5 minutes, screen off at 6, suspend at 10. These are the values already commented out in the hypridle module.
+- Idle behaviour: lock at 5 minutes, screen off at 6, suspend at 10. The keep-alive button from Part 1 pauses all three.

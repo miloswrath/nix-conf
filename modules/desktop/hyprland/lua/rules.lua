@@ -1,7 +1,5 @@
 -- Layer Rules
 hl.layer_rule({ name = "rofi-blur",          match = { namespace = "rofi" },                        blur = true })
-hl.layer_rule({ name = "swaync-center-blur", match = { namespace = "swaync-control-center" },       blur = true })
-hl.layer_rule({ name = "swaync-notif-blur",  match = { namespace = "swaync-notification-window" },  blur = true })
 
 -- Window Rules: Layout / Tags
 hl.window_rule({ name = "tile-godot",       match = { title = "(.*)(Godot)(.*)$" },                      tile = true })

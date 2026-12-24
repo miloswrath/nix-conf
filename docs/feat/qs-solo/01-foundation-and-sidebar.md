@@ -43,7 +43,7 @@ modules/desktop/hyprland/programs/quickshell/
 
 ### 4. Sidebar
 - One per monitor, on the left, floating as a pill with a gap around it. It reserves its own space so windows don't sit underneath.
-- Top to bottom: workspaces, flexible gap, tray, wifi, bluetooth, battery, clock.
+- Top to bottom: workspaces, flexible gap, tray, keep-alive, wifi, bluetooth, battery, clock.
 - Monitors are added and removed live, including lid close.
 
 ### 5. Workspaces
@@ -62,6 +62,7 @@ Icons are always visible. Hovering opens a popout beside the bar; clicking pins 
 | Battery | percentage, time left, power profile | `Quickshell.Services.UPower` |
 
 - Networks needing more than a password (such as university or work logins) open `nm-connection-editor`.
+- **Keep-alive button:** a toggle that stops the laptop locking, blanking or suspending from inactivity. Mauve while on, always off after a restart. Manual lock and lid close still work.
 - Tray icons collapse behind one button and expand on hover, with their normal menus.
 - `nm-applet` keeps running: it handles the VPN password prompts.
 
@@ -69,14 +70,15 @@ Icons are always visible. Hovering opens a popout beside the bar; clicking pins 
 
 Stop caelestia (`systemctl --user stop caelestia`) and start `qs-solo` to test, then swap back. While caelestia is stopped the laptop **will not lock**.
 
-- [ ] `nix flake check` and the toplevel build pass
-- [ ] Saving a QML file updates the running shell
+- [x] `nix flake check` and the toplevel build pass
+- [x] Saving a QML file updates the running shell
 - [ ] Windows never sit under the bar; workspaces switch by click and scroll
 - [ ] Wifi connects to a known and a new network; bluetooth connects; power profile changes
+- [ ] Keep-alive on: the idle lock does not fire; off: it does
 - [ ] Tray expands, collapses and opens menus
 - [ ] With an external monitor: each bar shows only its own workspaces, including after unplugging and closing the lid
 - [ ] No QML warnings in `journalctl --user -u qs-solo`
 
-## Please confirm
+## Decided
 
-- Empty workspaces are hidden. The alternative is always showing a monitor's full range (for example 1-5).
+- Empty workspaces are hidden.

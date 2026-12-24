@@ -10,8 +10,8 @@
 }: {
   imports = [
     ../../themes/Catppuccin # Catppuccin GTK and QT themes
-    ./programs/waybar
     ./programs/wlogout
+    ./programs/quickshell
     ./programs/rofi
     ./programs/hypridle
     #./programs/hyprlock

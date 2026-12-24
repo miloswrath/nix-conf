@@ -101,6 +101,8 @@ hl.config({
 		no_donation_nag = true,
 	},
 	misc = {
+		-- Lets the shell take over again if it crashed while locked
+		allow_session_lock_restore = true,
 		disable_hyprland_logo    = true,
 		mouse_move_focuses_monitor = true,
 		swallow_regex   = "^(Alacritty|kitty)$",

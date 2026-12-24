@@ -227,8 +227,6 @@ in {
                   collapse-after = 6;
                   repositories = [
                     "hyprwm/Hyprland"
-                    "caelestia-dots/shell"
-                    "caelestia-dots/cli"
                     "Gerg-L/spicetify-nix"
                     "anthropics/claude-code"
                     "openai/codex"

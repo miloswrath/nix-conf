@@ -37,7 +37,7 @@
     (_: {
       programs.mangohud = {
         enable = true;
-        # Session-wide injection crashes quickshell (caelestia) in vkCreateDevice; use `mangohud <app>` instead
+        # Session-wide injection crashes quickshell in vkCreateDevice; use `mangohud <app>` instead
         enableSessionWide = false;
         settingsPerApplication = {
           mpv = {
