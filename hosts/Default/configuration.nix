@@ -60,6 +60,13 @@
     ../../modules/programs/misc/ereader # Zathura (PDF/DjVu/comics) + Foliate (EPUB/MOBI)
   ];
 
+  # Verify compressed swap after activation with swapon --show and zramctl.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25;
+  };
+
   # programs.rekordbox.enable = true;
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [

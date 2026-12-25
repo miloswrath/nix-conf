@@ -138,23 +138,28 @@ Singleton {
         id: reader
 
         command: ["sh", "-c", `
-            echo @cpu; head -n1 /proc/stat
+            # Use shell builtins for single-line counters instead of a process per file.
+            echo @cpu; read -r cpu < /proc/stat && echo "$cpu"
             echo @mem; cat /proc/meminfo
             echo @net
             for i in /sys/class/net/*; do
-                [ -e "$i/device" ] && echo "$(cat "$i/statistics/rx_bytes") $(cat "$i/statistics/tx_bytes")"
+                [ -e "$i/device" ] || continue
+                read -r rx < "$i/statistics/rx_bytes" &&
+                    read -r tx < "$i/statistics/tx_bytes" && echo "$rx $tx"
             done
             echo @disk; df -B1 --output=size,used / | tail -n1
             echo @sensors
             for h in /sys/class/hwmon/*; do
-                n=$(cat "$h/name")
+                read -r n < "$h/name" || continue
                 case $n in
-                    coretemp|k10temp|nvme) echo "$n $(cat "$h/temp1_input")" ;;
-                    cros_ec) echo "fan $(cat "$h/fan1_input")" ;;
+                    coretemp|k10temp|nvme) read -r temp < "$h/temp1_input" && echo "$n $temp" ;;
+                    cros_ec) read -r fan < "$h/fan1_input" && echo "fan $fan" ;;
                 esac
             done
             for c in /sys/class/drm/card?; do
-                [ -e "$c/gt_act_freq_mhz" ] && echo "gpu $(cat "$c/gt_act_freq_mhz")" && echo "gpumax $(cat "$c/gt_max_freq_mhz")"
+                [ -e "$c/gt_act_freq_mhz" ] || continue
+                read -r gpu < "$c/gt_act_freq_mhz" && echo "gpu $gpu"
+                read -r max < "$c/gt_max_freq_mhz" && echo "gpumax $max"
             done
             true
         `]

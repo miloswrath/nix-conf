@@ -21,6 +21,8 @@ Column {
     }
 
     Item {
+        id: clipArea
+
         width: Theme.itemSize
         height: root.expanded ? items.implicitHeight : 0
         clip: true
@@ -54,7 +56,8 @@ Column {
                     IconImage {
                         anchors.centerIn: parent
                         implicitSize: Theme.iconSize
-                        source: entry.modelData.icon
+                        // Ignore changing tray pixmaps once the collapse animation ends.
+                        source: clipArea.height > 0 ? entry.modelData.icon : ""
                     }
 
                     HoverHandler {

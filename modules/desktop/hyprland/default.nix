@@ -80,6 +80,13 @@
       ];
 
       xdg.configFile = {
+        # Limit portal capture independently of the panel's refresh rate.
+        "hypr/xdph.conf".text = ''
+          screencopy {
+            max_fps = 60
+          }
+        '';
+
         # Static Lua modules
         "hypr/hyprland.lua".source  = ./lua/hyprland.lua;
         "hypr/settings.lua".source  = ./lua/settings.lua;
