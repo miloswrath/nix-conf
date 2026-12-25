@@ -55,9 +55,9 @@
       systemd.user.targets.hyprland-session = {
         Unit = {
           Description = "Hyprland compositor session";
-          BindsTo = [ "graphical-session.target" ];
-          Wants = [ "graphical-session-pre.target" ];
-          After = [ "graphical-session-pre.target" ];
+          BindsTo = ["graphical-session.target"];
+          Wants = ["graphical-session-pre.target"];
+          After = ["graphical-session-pre.target"];
         };
       };
 
@@ -88,12 +88,12 @@
         '';
 
         # Static Lua modules
-        "hypr/hyprland.lua".source  = ./lua/hyprland.lua;
-        "hypr/settings.lua".source  = ./lua/settings.lua;
+        "hypr/hyprland.lua".source = ./lua/hyprland.lua;
+        "hypr/settings.lua".source = ./lua/settings.lua;
         "hypr/animations.lua".source = ./lua/animations.lua;
-        "hypr/monitors.lua".source  = ./lua/monitors.lua;
-        "hypr/rules.lua".source     = ./lua/rules.lua;
-        "hypr/binds.lua".source     = ./lua/binds.lua;
+        "hypr/monitors.lua".source = ./lua/monitors.lua;
+        "hypr/rules.lua".source = ./lua/rules.lua;
+        "hypr/binds.lua".source = ./lua/binds.lua;
 
         "hypr/icons" = {
           source = ./icons;
