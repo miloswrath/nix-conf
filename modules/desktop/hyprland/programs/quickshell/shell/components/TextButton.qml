@@ -6,13 +6,14 @@ Rectangle {
 
     property string text
     property string icon
+    property bool active: false
 
     signal clicked
 
     implicitWidth: label.implicitWidth + Theme.padding * 2
     implicitHeight: 28
     radius: Theme.radius
-    color: hover.hovered ? Theme.surface1 : Theme.surface0
+    color: hover.hovered || active ? Theme.surface1 : Theme.surface0
 
     Behavior on color {
         ColorAnim {}
@@ -23,6 +24,7 @@ Rectangle {
 
         anchors.centerIn: parent
         text: root.icon ? `${root.icon}  ${root.text}` : root.text
+        color: root.active ? Theme.accent : Theme.text
     }
 
     HoverHandler {

@@ -13,7 +13,16 @@ PanelWindow {
     id: root
 
     readonly property bool wallpapers: Ui.launcherMode === "wallpapers"
-    readonly property var results: wallpapers ? Wallpapers.list.filter(w => Apps.score(w.name, input.text.trim().toLowerCase()) > 0) : Ui.launcherOpen ? Apps.search(input.text) : []
+    // Theme whose wallpapers are shown
+    property string page: "catppuccin"
+    // Also shows wallpapers that aren't on the allowlist, while Ctrl+Shift+S is held
+    property bool reveal: false
+    readonly property var results: {
+        if (!wallpapers)
+            return Ui.launcherOpen ? Apps.search(input.text) : [];
+        const query = input.text.trim().toLowerCase();
+        return Wallpapers.list(page).filter(w => (w.listed || reveal) && Apps.score(w.name, query) > 0);
+    }
     readonly property int columns: 3
 
     function accept(item: var): void {
@@ -30,13 +39,48 @@ PanelWindow {
     function move(step: int): void {
         const view = wallpapers ? grid : list;
         view.currentIndex = Math.max(0, Math.min(results.length - 1, view.currentIndex + step));
+        scrollToCurrent(view);
+    }
+
+    // The views never scroll to the selection by themselves, that fights the wheel
+    function scrollToCurrent(view: var): void {
+        scroll.stop();
+        view.cancelFlick();
+        const from = view.contentY;
+        view.positionViewAtIndex(view.currentIndex, ListView.Contain);
+        scroll.target = view;
+        scroll.from = from;
+        scroll.to = view.contentY;
+        view.contentY = from;
+        scroll.start();
     }
 
     function reset(): void {
         input.text = "";
         list.currentIndex = 0;
-        grid.currentIndex = Math.max(0, Wallpapers.list.findIndex(w => w.path === Wallpapers.current));
+        list.positionViewAtBeginning();
+        reveal = false;
+        showPage(Wallpapers.theme);
         input.forceActiveFocus();
+    }
+
+    function showPage(theme: string): void {
+        page = theme;
+        grid.currentIndex = Math.max(0, results.findIndex(w => w.path === Wallpapers.current));
+        // Once the new page is laid out
+        Qt.callLater(() => grid.positionViewAtIndex(grid.currentIndex, GridView.Contain));
+    }
+
+    // Hiding wallpapers again can leave the selection past the end
+    onResultsChanged: {
+        if (wallpapers && grid.currentIndex >= results.length)
+            grid.currentIndex = Math.max(0, results.length - 1);
+    }
+
+    Anim {
+        id: scroll
+
+        property: "contentY"
     }
 
     WlrLayershell.namespace: "qs-solo-launcher"
@@ -55,6 +99,7 @@ PanelWindow {
 
     Connections {
         function onLauncherOpenChanged(): void {
+            root.reveal = false;
             if (Ui.launcherOpen) {
                 // Fixed while open, so it doesn't jump between monitors
                 root.screen = Ui.focusedScreen;
@@ -127,11 +172,22 @@ PanelWindow {
                         onTextEdited: {
                             list.currentIndex = 0;
                             grid.currentIndex = 0;
+                            grid.positionViewAtBeginning();
                         }
 
                         Keys.onPressed: event => {
                             const g = root.wallpapers;
                             event.accepted = true;
+                            if (g && event.key === Qt.Key_S && (event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier)) {
+                                root.reveal = true;
+                                return;
+                            }
+                            // Numbers pick a page, unless they are part of a search
+                            const theme = Theme.names[event.key - Qt.Key_1];
+                            if (g && theme && input.text === "") {
+                                root.showPage(theme);
+                                return;
+                            }
                             switch (event.key) {
                             case Qt.Key_Escape:
                                 Ui.launcherOpen = false;
@@ -160,6 +216,11 @@ PanelWindow {
                                 event.accepted = false;
                             }
                         }
+                        Keys.onReleased: event => {
+                            if (!event.isAutoRepeat && [Qt.Key_S, Qt.Key_Control, Qt.Key_Shift].includes(event.key))
+                                root.reveal = false;
+                        }
+                        onActiveFocusChanged: root.reveal = false
 
                         Label {
                             anchors.fill: parent
@@ -183,6 +244,24 @@ PanelWindow {
                 }
             }
 
+            RowLayout {
+                visible: root.wallpapers
+                spacing: Theme.spacing
+
+                Repeater {
+                    model: Theme.names
+
+                    TextButton {
+                        required property string modelData
+                        required property int index
+
+                        text: `${index + 1}  ${Theme.palettes[modelData].label}`
+                        active: root.page === modelData
+                        onClicked: root.showPage(modelData)
+                    }
+                }
+            }
+
             ListView {
                 id: list
 
@@ -191,19 +270,47 @@ PanelWindow {
                 visible: !root.wallpapers
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: Theme.duration
-                highlightResizeDuration: 0
+                highlightFollowsCurrentItem: false
                 highlight: Rectangle {
+                    width: list.width
+                    height: 44
+                    y: list.currentItem?.y ?? 0
                     radius: Theme.radius
                     color: Theme.surface0
+
+                    Behavior on y {
+                        Anim {}
+                    }
                 }
                 model: root.wallpapers ? [] : root.results
+
+                // Selects what the pointer moves onto. Rows scrolling past a
+                // resting pointer, or appearing under it, don't count.
+                HoverHandler {
+                    id: pointer
+
+                    property point last
+                    property bool known: false
+
+                    onHoveredChanged: known = false
+                    onPointChanged: {
+                        const position = point.scenePosition;
+                        if (!hovered || (known && position === last))
+                            return;
+                        const moved = known;
+                        last = position;
+                        known = true;
+                        const at = list.contentItem.mapFromItem(null, position);
+                        const index = list.indexAt(at.x, at.y);
+                        if (moved && index >= 0)
+                            list.currentIndex = index;
+                    }
+                }
 
                 delegate: Item {
                     id: app
 
                     required property DesktopEntry modelData
-                    required property int index
 
                     width: ListView.view.width
                     height: 44
@@ -235,9 +342,7 @@ PanelWindow {
 
                     MouseArea {
                         anchors.fill: parent
-                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPositionChanged: list.currentIndex = app.index
                         onClicked: root.accept(app.modelData)
                     }
                 }
@@ -254,7 +359,16 @@ PanelWindow {
                 cellWidth: Math.floor(width / root.columns)
                 cellHeight: Math.round(cellWidth * 0.62)
                 highlightFollowsCurrentItem: false
-                model: root.wallpapers ? root.results : []
+                model: ScriptModel {
+                    objectProp: "path"
+                    values: root.visible && root.wallpapers ? root.results : []
+                }
+                remove: Transition {
+                    Anim {
+                        property: "opacity"
+                        to: 0
+                    }
+                }
 
                 delegate: Item {
                     id: wall
@@ -265,6 +379,14 @@ PanelWindow {
 
                     width: grid.cellWidth
                     height: grid.cellHeight
+                    // Fades in once the picture is there
+                    opacity: picture.status === Image.Ready ? 1 : 0
+
+                    Behavior on opacity {
+                        Anim {
+                            duration: Theme.themeDuration
+                        }
+                    }
 
                     ClippingRectangle {
                         anchors.fill: parent
@@ -275,12 +397,11 @@ PanelWindow {
                         border.color: Theme.accent
                         contentUnderBorder: true
 
-                        Image {
+                        Thumbnail {
+                            id: picture
+
                             anchors.fill: parent
-                            source: `file://${wall.modelData.path}`
-                            asynchronous: true
-                            fillMode: Image.PreserveAspectCrop
-                            sourceSize.width: 460
+                            source: `file://${wall.modelData.preview}`
                         }
                     }
 

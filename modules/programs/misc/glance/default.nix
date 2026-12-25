@@ -3,7 +3,57 @@
 # data on page load when a cache entry has expired, so idle CPU is ~0; the limits below
 # keep the Go runtime small and stop it from competing with foreground work.
 # Verify: `systemctl status glance` and `systemd-cgtop -1 | grep glance`.
-{...}: let
+{
+  lib,
+  username,
+  ...
+}: let
+  # Themes follow the wallpaper. theme-switch (modules/themes/dynamic) writes the
+  # theme's name to this folder, the page reads it and picks the matching preset.
+  themeDir = "/run/theme";
+  palettes = lib.importJSON ../../../desktop/hyprland/programs/quickshell/shell/config/palettes.json;
+
+  # "#rrggbb" to the "hue saturation lightness" Glance wants
+  hsl = hex: let
+    part = i: lib.fromHexString (builtins.substring i 2 hex) / 255.0;
+    r = part 1;
+    g = part 3;
+    b = part 5;
+    high = lib.max r (lib.max g b);
+    low = lib.min r (lib.min g b);
+    delta = high - low;
+    sum = high + low;
+    hue =
+      if delta == 0
+      then 0
+      else if high == r
+      then
+        (g - b)
+        / delta
+        + (
+          if g < b
+          then 6
+          else 0
+        )
+      else if high == g
+      then (b - r) / delta + 2
+      else (r - g) / delta + 4;
+    saturation =
+      if delta == 0
+      then 0
+      else if sum > 1
+      then delta / (2 - sum)
+      else delta / sum;
+    round = x: toString (builtins.floor (x + 0.5));
+  in "${round (hue * 60)} ${round (saturation * 100)} ${round (sum * 50)}";
+
+  theme = {colors, ...}: {
+    background-color = hsl colors.base;
+    contrast-multiplier = 1.2;
+    primary-color = hsl colors.accent;
+    positive-color = hsl colors.green;
+    negative-color = hsl colors.red;
+  };
   googleNews = query: "https://news.google.com/rss/search?q=${query}&hl=en-US&gl=US&ceid=US:en";
   bookmark = title: url: {inherit title url;};
 in {
@@ -14,12 +64,15 @@ in {
       server = {
         host = "127.0.0.1";
         port = 8280;
+        assets-path = themeDir;
       };
 
       # Glance never refreshes on its own; widgets only refetch when the page is requested
       # and their cache has expired. Reload hourly, but only while the tab is visible, and
       # as soon as the network comes back (e.g. after a captive portal).
       document.head = ''
+        <!-- The wallpaper picks the theme. disable-picker would turn off the presets too. -->
+        <style>.theme-picker { display: none !important; }</style>
         <script>
           (() => {
             const due = Date.now() + 60 * 60 * 1000;
@@ -28,17 +81,41 @@ in {
             document.addEventListener("visibilitychange", tick);
             window.addEventListener("online", () => location.reload());
           })();
+
+          // Follow the system theme while the tab is visible
+          (() => {
+            const root = document.documentElement;
+            let busy = false;
+            const sync = async () => {
+              if (busy || document.hidden) return;
+              busy = true;
+              try {
+                const response = await fetch("/assets/name", {cache: "no-store"});
+                const name = response.ok ? (await response.text()).trim() : "";
+                if (name && name !== root.dataset.theme) {
+                  // Also sets the cookie, so the next page load starts with this theme
+                  const change = await fetch("/api/set-theme/" + name, {method: "POST"});
+                  if (change.ok) {
+                    document.getElementById("theme-style").textContent = await change.text();
+                    root.dataset.theme = name;
+                    root.dataset.scheme = change.headers.get("X-Scheme");
+                  }
+                }
+              } catch {}
+              busy = false;
+            };
+            sync();
+            setInterval(sync, 2000);
+            document.addEventListener("visibilitychange", sync);
+          })();
         </script>
       '';
 
-      # Catppuccin Mocha (HSL): base bg, mauve accent to match gtk catppuccin-mocha-mauve, green/red
-      theme = {
-        background-color = "240 21 15";
-        contrast-multiplier = 1.2;
-        primary-color = "267 84 81";
-        positive-color = "115 54 76";
-        negative-color = "343 81 75";
-      };
+      theme =
+        theme palettes.catppuccin
+        // {
+          presets = lib.mapAttrs (_: theme) palettes;
+        };
 
       pages = [
         {
@@ -260,6 +337,8 @@ in {
       ];
     };
   };
+
+  systemd.tmpfiles.rules = ["d ${themeDir} 0755 ${username} users -"];
 
   systemd.services.glance = {
     # Keep the Go runtime to one OS thread and trigger GC early so RSS stays small

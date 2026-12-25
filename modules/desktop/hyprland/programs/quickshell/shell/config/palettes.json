@@ -1,0 +1,32 @@
+{
+    "catppuccin": {
+        "label": "Catppuccin",
+        "colors": {
+            "crust": "#11111b", "mantle": "#181825", "base": "#1e1e2e",
+            "surface0": "#313244", "surface1": "#45475a", "surface2": "#585b70",
+            "overlay0": "#6c7086", "overlay1": "#7f849c", "overlay2": "#9399b2",
+            "subtext0": "#a6adc8", "subtext1": "#bac2de", "text": "#cdd6f4",
+            "accent": "#cba6f7",
+            "rosewater": "#f5e0dc", "flamingo": "#f2cdcd", "pink": "#f5c2e7", "mauve": "#cba6f7",
+            "red": "#f38ba8", "maroon": "#eba0ac", "peach": "#fab387", "yellow": "#f9e2af",
+            "green": "#a6e3a1", "teal": "#94e2d5", "sky": "#89dceb", "sapphire": "#74c7ec",
+            "blue": "#89b4fa", "lavender": "#b4befe"
+        },
+        "borders": { "active": ["ca9ee6ff", "f2d5cfff"], "inactive": ["b4befecc", "6c7086cc"] }
+    },
+    "mono": {
+        "label": "Mono",
+        "colors": {
+            "crust": "#0f0f0f", "mantle": "#141414", "base": "#1a1a1a",
+            "surface0": "#272727", "surface1": "#363636", "surface2": "#484848",
+            "overlay0": "#707070", "overlay1": "#828282", "overlay2": "#949494",
+            "subtext0": "#a2a2a2", "subtext1": "#b2b2b2", "text": "#c8c8c8",
+            "accent": "#d6d6d6",
+            "rosewater": "#cbc6c4", "flamingo": "#bfb3b3", "pink": "#ad9ca6", "mauve": "#a49cab",
+            "red": "#b87f7f", "maroon": "#ab8a8a", "peach": "#b39a84", "yellow": "#b8a985",
+            "green": "#8aa38a", "teal": "#8ea39f", "sky": "#96a5ab", "sapphire": "#8d9da6",
+            "blue": "#8d99a6", "lavender": "#a6a6b3"
+        },
+        "borders": { "active": ["a2a2a2ff", "707070ff"], "inactive": ["363636cc", "272727cc"] }
+    }
+}

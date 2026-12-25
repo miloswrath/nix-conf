@@ -7,6 +7,30 @@
   # false: run an immutable copy from the Nix store
   live = true;
   repoPath = "/home/${username}/NixOS/modules/desktop/hyprland/programs/quickshell/shell";
+  wallpaperDir = "/home/${username}/NixOS/modules/themes/wallpapers-ca";
+  themes = builtins.attrNames (builtins.fromJSON (builtins.readFile ./shell/config/palettes.json));
+  # The originals are local, Git-ignored files. Cache previews outside the flake.
+  thumbnails = pkgs.writeShellApplication {
+    name = "qs-wallpaper-thumbnails";
+    runtimeInputs = [pkgs.coreutils pkgs.imagemagick];
+    text = ''
+      umask 077
+      shopt -s nullglob nocaseglob
+      cache="''${XDG_CACHE_HOME:-$HOME/.cache}/qs-solo/thumbnails"
+      cd "${wallpaperDir}"
+      for image in */*.{png,jpg,jpeg,webp}; do
+        preview="$cache/$image.png"
+        [[ -s "$preview" && ! "$image" -nt "$preview" ]] && continue
+        mkdir -p "$(dirname "$preview")"
+        tmp=$(mktemp "$cache/.preview.XXXXXXXX")
+        if magick -limit thread 1 "./''${image}[0]" -auto-orient -thumbnail 460x -strip "png:$tmp"; then
+          mv -f "$tmp" "$preview"
+        else
+          rm -f "$tmp"
+        fi
+      done
+    '';
+  };
 in {
   # Lockscreen, see shell/modules/lock/LockContext.qml. The password service
   # must not include the fingerprint reader, it would block until that times out.
@@ -29,6 +53,25 @@ in {
         then config.lib.file.mkOutOfStoreSymlink repoPath
         else ./shell;
 
+      systemd.user.services.qs-wallpaper-thumbnails = {
+        Unit = {
+          Description = "Generate Quickshell wallpaper previews";
+          ConditionPathIsDirectory = wallpaperDir;
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe thumbnails;
+          Nice = 15;
+        };
+        Install.WantedBy = ["graphical-session.target"];
+      };
+
+      systemd.user.paths.qs-wallpaper-thumbnails = {
+        Unit.Description = "Watch for changes to local wallpapers";
+        Path.PathChanged = map (theme: "${wallpaperDir}/${theme}") themes;
+        Install.WantedBy = ["graphical-session.target"];
+      };
+
       systemd.user.services.qs-solo = {
         Unit = {
           Description = "Custom Quickshell desktop shell";
@@ -41,7 +84,7 @@ in {
           Environment = [
             "QT_QPA_PLATFORM=wayland"
             "QS_ICON_THEME=Papirus-Dark"
-            "QS_SOLO_WALLPAPERS=/home/${username}/NixOS/modules/themes/wallpapers-ca"
+            "QS_SOLO_WALLPAPERS=${wallpaperDir}"
           ];
           StateDirectory = "qs-solo";
           CacheDirectory = "qs-solo/lyrics";

@@ -46,16 +46,6 @@ hl.config({
 		gaps_in     = 4,
 		gaps_out    = 9,
 		border_size = 2,
-		col = {
-			active_border = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle  = 45,
-			},
-			inactive_border = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle  = 45,
-			},
-		},
 		resize_on_border = true,
 		layout = "dwindle",
 	},
@@ -71,26 +61,6 @@ hl.config({
 			new_optimizations = true,
 			ignore_opacity   = true,
 			xray             = false,
-		},
-	},
-	group = {
-		col = {
-			border_active = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle  = 45,
-			},
-			border_inactive = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle  = 45,
-			},
-			border_locked_active = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle  = 45,
-			},
-			border_locked_inactive = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle  = 45,
-			},
 		},
 	},
 	render = {
@@ -130,3 +100,6 @@ hl.config({
 })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+-- Border colours follow the wallpaper, see modules/themes/dynamic
+pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current/hyprland.lua")

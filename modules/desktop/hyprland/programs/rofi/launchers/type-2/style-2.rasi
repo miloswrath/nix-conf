@@ -16,16 +16,10 @@ configuration {
 }
 
 /*****----- Global Properties -----*****/
+/* Follows the wallpaper, see modules/themes/dynamic */
+@import                          "~/.local/state/theme/current/rofi-translucent.rasi"
 @import                          "shared/fonts.rasi"
 
-* {
-    background:                  rgba(30, 29, 47, 80%);
-    background-alt:              rgba(40, 40, 57, 80%);
-    foreground:                  #D9E0EEFF;
-    selected:                    rgba(122, 162, 247, 80%);
-    active:                      rgba(171, 233, 179, 80%);
-    urgent:                      rgba(242, 143, 173, 80%);
-}
 
 /*****----- Main Window -----*****/
 window {

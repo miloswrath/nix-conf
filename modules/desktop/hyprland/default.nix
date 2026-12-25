@@ -9,7 +9,7 @@
   ...
 }: {
   imports = [
-    ../../themes/Catppuccin # Catppuccin GTK and QT themes
+    ../../themes/dynamic # GTK, QT and program colours, following the wallpaper
     ./programs/wlogout
     ./programs/quickshell
     ./programs/rofi

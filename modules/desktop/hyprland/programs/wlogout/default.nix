@@ -1,7 +1,8 @@
 {...}: {
   home-manager.sharedModules = [
-    (_: {
-      xdg.configFile."wlogout/icons".source = ./icons;
+    ({config, ...}: {
+      xdg.configFile."wlogout/icons".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.xdg.stateHome}/theme/current/wlogout-icons";
       programs.wlogout = {
         enable = true;
         layout = [
@@ -44,11 +45,14 @@
           }
         ];
         style = ''
+          /* Colours follow the wallpaper, see modules/themes/dynamic */
+          @import url("file://${config.xdg.stateHome}/theme/current/wlogout.css");
+
           window {
             font-family: monospace;
             font-size: 14pt;
-            color: #cdd6f4; /* text */
-            background-color: rgba(30, 30, 46, 0.5);
+            color: @text;
+            background-color: alpha(@base, 0.5);
           }
 
           button {
@@ -56,18 +60,18 @@
             background-position: center;
             background-size: 25%;
             border: none;
-            background-color: rgba(30, 30, 46, 0);
+            background-color: transparent;
             margin: 5px;
             transition: box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
           }
 
           button:hover {
-            background-color: rgba(49, 50, 68, 0.1);
+            background-color: alpha(@surface0, 0.1);
           }
 
           button:focus {
-            background-color: #cba6f7;
-            color: #1e1e2e;
+            background-color: @accent;
+            color: @base;
           }
           #lock {
             background-image: image(url("icons/lock.png"));
