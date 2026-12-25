@@ -169,6 +169,7 @@ PanelWindow {
                         selectionColor: Theme.accent
                         font.family: Theme.font
                         font.pixelSize: Theme.fontLarge
+                        font.capitalization: Font.AllLowercase
                         onTextEdited: {
                             list.currentIndex = 0;
                             grid.currentIndex = 0;
