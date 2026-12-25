@@ -22,7 +22,7 @@
     # ../../modules/desktop/i3-gaps # Enable i3 window manager
 
     ../../modules/programs/games
-    #../../modules/programs/browser/${browser} # Set browser defined in flake.nix
+    ../../modules/programs/browser/${browser} # Set browser defined in flake.nix
     ../../modules/programs/terminal/${terminal} # Set terminal defined in flake.nix
 
     ../../modules/programs/editor/${editor} # Set editor defined in flake.nix
@@ -82,7 +82,6 @@
         # gimp
         obsidian
         bitwarden-desktop
-        brave
         gnome-network-displays
         proton-vpn
         zoom-us

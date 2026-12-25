@@ -53,7 +53,7 @@
       # User configuration
       username = "zak"; # automatically set with install.sh and live-install.sh
       editor = "nixvim"; # nixvim, vscode, nvchad, neovim, emacs (WIP)
-      browser = "brave"; # firefox, floorp, zen
+      browser = "brave"; # brave, firefox, floorp, zen
       terminal = "kitty"; # kitty, alacritty, wezterm
       terminalFileManager = "yazi"; # yazi or lf
       sddmTheme = "rei"; # SilentSDDM: default, rei, ken, silvia, nord, gruvbox, everforest, catppuccin-*, eldritch-*
