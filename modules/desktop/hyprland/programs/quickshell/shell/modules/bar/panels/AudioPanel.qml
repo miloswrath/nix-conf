@@ -33,6 +33,7 @@ ColumnLayout {
         required property PwNode node
         property string icon
         property string mutedIcon
+        property alias wheel: slider.wheel
         readonly property bool muted: node?.audio?.muted ?? false
 
         Layout.fillWidth: true
@@ -138,6 +139,8 @@ ColumnLayout {
         text: "Apps"
     }
     ListView {
+        id: streams
+
         Layout.fillWidth: true
         visible: count > 0
         implicitHeight: Math.min(contentHeight, 220)
@@ -163,6 +166,8 @@ ColumnLayout {
             }
             Level {
                 node: stream.modelData
+                // Scrolls the list instead of changing volumes along the way
+                wheel: streams.contentHeight <= streams.height
                 icon: "\u{f057e}"
                 mutedIcon: "\u{f075f}"
             }

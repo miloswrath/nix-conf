@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.config
 import qs.components
 import qs.services
@@ -49,7 +50,11 @@ RowLayout {
             clip: true
             spacing: 4
             boundsBehavior: Flickable.StopAtBounds
-            model: Docker.containers
+            // Keeps the scroll position when the list is polled again
+            model: ScriptModel {
+                objectProp: "id"
+                values: Docker.containers
+            }
 
             delegate: RowLayout {
                 id: container
@@ -117,7 +122,10 @@ RowLayout {
             Layout.fillHeight: true
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: HackerNews.stories
+            model: ScriptModel {
+                objectProp: "discussion"
+                values: HackerNews.stories
+            }
 
             delegate: Rectangle {
                 id: story

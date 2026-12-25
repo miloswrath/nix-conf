@@ -129,7 +129,7 @@ RowLayout {
             // Scroll the current line to the middle
             function follow(): void {
                 currentIndex = currentLine;
-                if (currentLine < 0)
+                if (currentLine < 0 || moving || browsing.running)
                     return;
                 const from = contentY;
                 scroll.stop();
@@ -138,6 +138,17 @@ RowLayout {
                 contentY = from;
                 scroll.from = from;
                 scroll.start();
+            }
+
+            onMovementStarted: scroll.stop()
+            onMovementEnded: browsing.restart()
+
+            // Leaves the lyrics alone for a moment after scrolling by hand
+            Timer {
+                id: browsing
+
+                interval: 3000
+                onTriggered: view.follow()
             }
 
             Anim {
@@ -180,7 +191,10 @@ RowLayout {
 
                 TapHandler {
                     enabled: root.player?.canSeek ?? false
-                    onTapped: root.player.position = line.modelData.time
+                    onTapped: {
+                        browsing.stop();
+                        root.player.position = line.modelData.time;
+                    }
                 }
             }
         }

@@ -8,6 +8,8 @@ Item {
     property real value: 0
     property bool vertical: false
     property bool dimmed: false
+    // Off inside something that scrolls itself
+    property bool wheel: true
     readonly property bool dragging: mouse.pressed
     readonly property real shown: Math.max(0, Math.min(1, dragging ? mouse.wanted : value))
 
@@ -52,6 +54,15 @@ Item {
         onPressed: event => update(event)
         onPositionChanged: event => update(event)
         onReleased: root.released(wanted)
-        onWheel: event => root.moved(Math.max(0, Math.min(1, root.value + (event.angleDelta.y > 0 ? 0.02 : -0.02))))
+        onWheel: event => {
+            event.accepted = root.wheel;
+            const steps = root.wheel ? notches.add(event.angleDelta.y) : 0;
+            if (steps !== 0)
+                root.moved(Math.max(0, Math.min(1, root.value + steps * 0.02)));
+        }
+
+        Notches {
+            id: notches
+        }
     }
 }
