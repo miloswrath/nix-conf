@@ -1,13 +1,17 @@
 import QtQuick
+import Quickshell
+import Quickshell.Hyprland
 import qs.config
 import qs.services
 
 // The current wallpaper, crossfading when it changes. Give it the size of the
-// screen; the desktop and the strip behind the bar then line up exactly.
+// screen; the desktop, the strip behind the bar and the lockscreen then match.
 Item {
     id: root
 
-    property real pixelRatio: 1
+    required property ShellScreen screen
+    // The scale is 0 until Hyprland has reported it
+    readonly property int decodeWidth: screen ? Math.round(screen.width * (Hyprland.monitorFor(screen)?.scale || 1)) : 0
 
     Rectangle {
         anchors.fill: parent
@@ -27,19 +31,27 @@ Item {
         id: above
 
         anchors.fill: parent
-        source: `file://${Wallpapers.current}`
+        source: root.decodeWidth > 0 ? `file://${Wallpapers.current}` : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: root.width * root.pixelRatio
+        // Taken from the screen, not from this item: an identical size reuses
+        // the decoded image, which is what makes the lockscreen appear at once
+        sourceSize: Qt.size(root.decodeWidth, 0)
         opacity: 0
 
         onStatusChanged: {
-            if (status === Image.Ready)
-                fade.restart();
-            else if (status === Image.Loading)
+            if (status === Image.Ready) {
+                if (below.status === Image.Ready) {
+                    fade.restart();
+                } else {
+                    opacity = 1;
+                    below.source = source;
+                }
+            } else if (status === Image.Loading) {
                 opacity = 0;
-            else if (status === Image.Error)
+            } else if (status === Image.Error) {
                 Wallpapers.reset();
+            }
         }
     }
 

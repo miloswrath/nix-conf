@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.config
@@ -13,6 +12,10 @@ FocusScope {
     id: root
 
     required property LockContext context
+    required property ShellScreen screen
+    property bool shown: false
+
+    Component.onCompleted: shown = true
 
     focus: true
     Keys.onPressed: event => {
@@ -20,31 +23,10 @@ FocusScope {
         event.accepted = true;
     }
 
-    Rectangle {
+    // Same picture and crop as the desktop
+    Wallpaper {
         anchors.fill: parent
-        color: Theme.crust
-    }
-
-    Image {
-        id: wallpaper
-
-        anchors.fill: parent
-        source: `file://${Wallpapers.current}`
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        // Small on purpose, it is blurred anyway
-        sourceSize.width: 960
-        visible: false
-    }
-
-    MultiEffect {
-        anchors.fill: parent
-        source: wallpaper
-        autoPaddingEnabled: false
-        blurEnabled: true
-        blurMax: 48
-        blur: 1
-        brightness: -0.25
+        screen: root.screen
     }
 
     SystemClock {
@@ -53,9 +35,18 @@ FocusScope {
         precision: SystemClock.Minutes
     }
 
+    // The wallpaper is there at once and only the cards fade. Fading from the
+    // desktop would put its contents on the lockscreen.
     RowLayout {
         anchors.centerIn: parent
         spacing: Theme.padding * 2
+        opacity: root.shown && !root.context.leaving ? 1 : 0
+
+        Behavior on opacity {
+            Anim {
+                duration: Theme.lockDuration
+            }
+        }
 
         // Fetch
         Card {

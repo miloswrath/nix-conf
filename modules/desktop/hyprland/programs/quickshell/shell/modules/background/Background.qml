@@ -21,6 +21,6 @@ PanelWindow {
     Wallpaper {
         width: root.width
         height: root.height
-        pixelRatio: root.devicePixelRatio
+        screen: root.screen
     }
 }

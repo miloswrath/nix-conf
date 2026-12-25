@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
+import qs.config
 
 // Authentication shared by the lock surfaces on every monitor. Password and
 // fingerprint are separate PAM services so that neither waits for the other.
@@ -19,10 +20,14 @@ Scope {
     property int fingerprintFailures: 0
     property real fingerprintStarted: 0
 
+    // Authenticated, the cards are fading out
+    property bool leaving: false
+
     signal unlocked
 
     function begin(): void {
         end();
+        leaving = false;
         fingerprintFailures = 0;
         startFingerprint();
     }
@@ -35,13 +40,18 @@ Scope {
         message = "";
     }
 
+    function leave(): void {
+        leaving = true;
+        leaveTimer.start();
+    }
+
     function startFingerprint(): void {
         fingerprintStarted = Date.now();
         fingerprintAuth.start();
     }
 
     function key(event: KeyEvent): void {
-        if (checking)
+        if (checking || leaving)
             return;
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (password !== "") {
@@ -74,7 +84,7 @@ Scope {
         onCompleted: result => {
             root.password = "";
             if (result === PamResult.Success)
-                root.unlocked();
+                root.leave();
             else
                 root.message = result === PamResult.Failed ? "Wrong password" : result === PamResult.MaxTries ? "Too many attempts" : "Could not check the password";
         }
@@ -87,7 +97,7 @@ Scope {
 
         onCompleted: result => {
             if (result === PamResult.Success) {
-                root.unlocked();
+                root.leave();
                 return;
             }
             // The reader gives up when nobody touches it, which is not a failure
@@ -96,6 +106,13 @@ Scope {
             if (root.fingerprintFailures < 5)
                 fingerprintRetry.restart();
         }
+    }
+
+    Timer {
+        id: leaveTimer
+
+        interval: Theme.lockDuration
+        onTriggered: root.unlocked()
     }
 
     Timer {

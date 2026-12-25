@@ -41,7 +41,7 @@ PanelWindow {
     Wallpaper {
         width: root.screen.width
         height: root.screen.height
-        pixelRatio: root.devicePixelRatio
+        screen: root.screen
     }
 
     // Hyprland dims the desktop under an open scratchpad, but not this strip

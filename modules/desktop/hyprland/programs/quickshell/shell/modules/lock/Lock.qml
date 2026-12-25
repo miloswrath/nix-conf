@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.config
 
 Scope {
     id: root
@@ -32,11 +33,14 @@ Scope {
         id: sessionLock
 
         WlSessionLockSurface {
-            color: "#11111b"
+            id: surface
+
+            color: Theme.crust
 
             LockContent {
                 anchors.fill: parent
                 context: context
+                screen: surface.screen
             }
         }
     }

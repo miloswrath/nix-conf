@@ -19,7 +19,7 @@ Previous: [Part 1](01-foundation-and-sidebar.md). Next: [Part 3](03-dashboard-an
 - `SUPER+A` moves to it at cutover. Rofi keeps `SUPER+SPACE`, emoji, games, music and clipboard for now.
 
 ### 3. Lockscreen
-- Login and time in the middle, system fetch on one side, now playing on the other. The background is the blurred wallpaper.
+- Login and time in the middle, system fetch on one side, now playing on the other. The background is the current wallpaper, unblurred.
 - The notifications panel shows app names and counts, never message text.
 - Uses the Wayland session lock (`WlSessionLock`), so the compositor hides the desktop even if the shell crashes.
 - Password and fingerprint are separate PAM services (`qs-solo`, `qs-solo-fingerprint`) running side by side. In one service, the password would wait for the reader to time out.
