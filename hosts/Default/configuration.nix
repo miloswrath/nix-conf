@@ -62,6 +62,16 @@
 
   # programs.rekordbox.enable = true;
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.overlays = [
+    (_final: prev: {
+      # Wheel metadata name doesn't match pname, which fails nixpkgs' python
+      # metadata check. Drop this once nixpkgs fixes the package.
+      proton-vpn = prev.proton-vpn.overrideAttrs {
+        dontCheckPythonMetadata = true;
+      };
+    })
+  ];
+
   # Home-manager config
   home-manager.useGlobalPkgs = true;
   home-manager.sharedModules = [
