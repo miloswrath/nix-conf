@@ -66,20 +66,21 @@ Column {
                         cursorShape: Qt.PointingHandCursor
                     }
 
+                    // Not every item with only a menu says so (nm-applet), so a click always
+                    // opens the menu if there is one. Middle click runs the item's own action.
                     TapHandler {
-                        acceptedButtons: Qt.LeftButton
-                        onTapped: {
-                            if (entry.modelData.onlyMenu)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onTapped: (point, button) => {
+                            if (entry.modelData.hasMenu)
                                 entry.openMenu();
-                            else
+                            else if (button === Qt.LeftButton)
                                 entry.modelData.activate();
                         }
                     }
 
                     TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: if (entry.modelData.hasMenu)
-                            entry.openMenu()
+                        acceptedButtons: Qt.MiddleButton
+                        onTapped: entry.modelData.activate()
                     }
                 }
             }
