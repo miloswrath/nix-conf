@@ -13,6 +13,6 @@
  *
  **/
 
-/* Import color-scheme from `colors` directory */
+/* Follows the wallpaper, see modules/themes/dynamic */
 
-@import "~/.config/rofi/colors/catppuccin.rasi"
+@import "~/.local/state/theme/current/rofi.rasi"

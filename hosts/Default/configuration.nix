@@ -22,7 +22,7 @@
     # ../../modules/desktop/i3-gaps # Enable i3 window manager
 
     ../../modules/programs/games
-    #../../modules/programs/browser/${browser} # Set browser defined in flake.nix
+    ../../modules/programs/browser/${browser} # Set browser defined in flake.nix
     ../../modules/programs/terminal/${terminal} # Set terminal defined in flake.nix
 
     ../../modules/programs/editor/${editor} # Set editor defined in flake.nix
@@ -52,6 +52,8 @@
     ../../modules/programs/misc/nix-ld
     ../../modules/programs/misc/virt-manager
     ../../modules/programs/misc/calcurse
+    ../../modules/programs/misc/google-calendar
+    ../../modules/programs/misc/docker
     #../../modules/programs/misc/rstudio
     ../../modules/programs/misc/openconnect-sso
     ../../modules/programs/misc/tds
@@ -59,26 +61,35 @@
     ../../modules/programs/misc/ereader # Zathura (PDF/DjVu/comics) + Foliate (EPUB/MOBI)
   ];
 
+  # Verify compressed swap after activation with swapon --show and zramctl.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25;
+  };
+
   # programs.rekordbox.enable = true;
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.overlays = [
+    (_final: prev: {
+      # Wheel metadata name doesn't match pname, which fails nixpkgs' python
+      # metadata check. Drop this once nixpkgs fixes the package.
+      proton-vpn = prev.proton-vpn.overrideAttrs {
+        dontCheckPythonMetadata = true;
+      };
+    })
+  ];
+
   # Home-manager config
   home-manager.useGlobalPkgs = true;
   home-manager.sharedModules = [
-    inputs.caelestia-shell.homeManagerModules.default
-    (_: let
-      # Upstream sets SETUPTOOLS_SCM_PRETEND_VERSION as a derivation attr, which is not exported
-      # as an env var under structuredAttrs, so hatch-vcs fails without a git checkout.
-      caelestia-cli = inputs.caelestia-shell.inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs {
-        preBuild = "export SETUPTOOLS_SCM_PRETEND_VERSION=1";
-      };
-    in {
+    (_: {
       home.packages = with pkgs; [
         # pokego # Overlayed
         # krita
         # gimp
         obsidian
         bitwarden-desktop
-        brave
         gnome-network-displays
         proton-vpn
         zoom-us
@@ -97,33 +108,6 @@
 
         logiops
       ];
-
-
-      programs.caelestia = {
-        enable = true;
-        package = inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-          withCli = true;
-          inherit caelestia-cli;
-        };
-        systemd = {
-          enable = true;
-          target = "graphical-session.target";
-          environment = [];
-        };
-        settings = {
-          bar.status = {
-            showBattery = true;
-          };
-          paths.wallpaperDir = "~/NixOS/modules/themes/wallpapers-ca";
-        };
-        cli = {
-          enable = true;
-          package = caelestia-cli;
-          settings = {
-            theme.enableGtk = false;
-          };
-        };
-      };
     })
   ];
   # Define system packages here
@@ -178,8 +162,4 @@
   services.nfs.server.enable = false;
   services.minidlna.enable = false;
   services.upower.enable = true;
-  # virtualisation.docker = {
-  #   enable = true;
-  # };
-  users.users.zak.extraGroups = ["docker"];
 }

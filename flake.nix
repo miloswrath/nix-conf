@@ -37,10 +37,6 @@
       url = "github:nix-community/nix4nvchad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    caelestia-shell = {
-      url = "github:caelestia-dots/shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     silentSDDM = {
       url = "github:uiriansan/SilentSDDM";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -57,7 +53,7 @@
       # User configuration
       username = "zak"; # automatically set with install.sh and live-install.sh
       editor = "nixvim"; # nixvim, vscode, nvchad, neovim, emacs (WIP)
-      browser = "brave"; # firefox, floorp, zen
+      browser = "brave"; # brave, firefox, floorp, zen
       terminal = "kitty"; # kitty, alacritty, wezterm
       terminalFileManager = "yazi"; # yazi or lf
       sddmTheme = "rei"; # SilentSDDM: default, rei, ken, silvia, nord, gruvbox, everforest, catppuccin-*, eldritch-*
@@ -66,6 +62,8 @@
       # System configuration
       videoDriver = "intel"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
       defaultPowerProfile = "power-saver"; # power-saver, balanced, performance (Intel power profiles)
+      intelGpuCapMHz = 1800;
+      intelGpuStepMHz = 100;
       hostname = "zaddy"; # CHOOSE A HOSTNAME HERE
       locale = "en_US.UTF-8"; # CHOOSE YOUR LOCALE
       timezone = "America/Chicago"; # Fallback timezone; detected automatically at boot (skipped on VPN)

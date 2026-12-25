@@ -2,6 +2,14 @@
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
+
+  # SIMGOT EW300 DSP (31b2:0111): keep 12 USB transfers queued instead of 6
+  # (~32 ms instead of ~16 ms) against buzzing and pitch wavering.
+  # Applied when the headphones are plugged in after the module option is set.
+  # Verify: cat /sys/module/snd_usb_audio/parameters/quirk_flags
+  boot.extraModprobeConfig = ''
+    options snd_usb_audio quirk_flags=31b2:0111:playback_urb_fixup
+  '';
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -11,10 +19,10 @@
     extraConfig.pipewire."92-low-latency" = {
       "context.properties" = {
         "default.clock.rate" = 48000;
-        # Increase from 32 → 128 (or try 256 if needed)
         "default.clock.quantum" = 256;
         "default.clock.min-quantum" = 256;
-        "default.clock.max-quantum" = 256;
+        # Let apps that ask for bigger buffers (music, video) have them
+        "default.clock.max-quantum" = 1024;
         # Optional: prevent rate switching
         #"default.clock.allowed-rates" = [ 48000 ];
       };
@@ -26,28 +34,23 @@
         (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/11-bluetooth-policy.conf" ''
           bluetooth.autoswitch-to-headset-profile = false
         '')
-        # SIMGOT EW300 DSP is a full-speed (USB 1.1) ADAPTIVE-mode USB Audio Class
-        # dongle with almost no onboard buffering and no real hw pointer register.
-        # The global 92-low-latency 256-sample graph quantum (set above) starves
-        # it under scheduling jitter (buzz/crackle), and PipeWire's default
-        # timer-based mmap position estimation drifts against this device's
-        # jittery reported pointer, which the clock-drift compensator "corrects"
-        # by continuously speeding up/slowing down playback (audible pitch
-        # bending on long clips). Give it a bigger ALSA-side period/headroom and
-        # force plain interrupt-driven IO (disable mmap/batch) instead of
-        # touching the global low-latency quantum.
+        # SIMGOT EW300 DSP is a full-speed USB dongle with an ADAPTIVE playback
+        # endpoint, so it depends on steady delivery. Give it ~21 ms of extra
+        # headroom against buzzing during playback.
+        # - Match node.name: api.alsa.* set on the card (device.name) never
+        #   reaches the playback node.
+        # - Leave period-size alone: a larger period makes snd-usb-audio queue
+        #   fewer, bigger transfers (3 instead of 6 at 1024).
+        # Verify: pw-dump | grep api.alsa.headroom (1152 = 1024 + one period)
         (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/51-simgot-ew300-alsa.conf" ''
           monitor.alsa.rules = [
             {
               matches = [
-                { device.name = "alsa_card.usb-LE_XIAN_SIMGOT_EW300_DSP_2024-07-03-0000-0000-0000-00" }
+                { node.name = "~alsa_output.usb-LE_XIAN_SIMGOT_EW300_DSP.*" }
               ]
               actions = {
                 update-props = {
-                  api.alsa.period-size   = 1024
-                  api.alsa.headroom      = 8192
-                  api.alsa.disable-mmap  = true
-                  api.alsa.disable-batch = true
+                  api.alsa.headroom = 1024
                 }
               }
             }

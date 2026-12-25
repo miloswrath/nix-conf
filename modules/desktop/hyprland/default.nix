@@ -9,9 +9,9 @@
   ...
 }: {
   imports = [
-    ../../themes/Catppuccin # Catppuccin GTK and QT themes
-    ./programs/waybar
+    ../../themes/dynamic # GTK, QT and program colours, following the wallpaper
     ./programs/wlogout
+    ./programs/quickshell
     ./programs/rofi
     ./programs/hypridle
     #./programs/hyprlock
@@ -55,9 +55,9 @@
       systemd.user.targets.hyprland-session = {
         Unit = {
           Description = "Hyprland compositor session";
-          BindsTo = [ "graphical-session.target" ];
-          Wants = [ "graphical-session-pre.target" ];
-          After = [ "graphical-session-pre.target" ];
+          BindsTo = ["graphical-session.target"];
+          Wants = ["graphical-session-pre.target"];
+          After = ["graphical-session-pre.target"];
         };
       };
 
@@ -80,13 +80,20 @@
       ];
 
       xdg.configFile = {
+        # Limit portal capture independently of the panel's refresh rate.
+        "hypr/xdph.conf".text = ''
+          screencopy {
+            max_fps = 60
+          }
+        '';
+
         # Static Lua modules
-        "hypr/hyprland.lua".source  = ./lua/hyprland.lua;
-        "hypr/settings.lua".source  = ./lua/settings.lua;
+        "hypr/hyprland.lua".source = ./lua/hyprland.lua;
+        "hypr/settings.lua".source = ./lua/settings.lua;
         "hypr/animations.lua".source = ./lua/animations.lua;
-        "hypr/monitors.lua".source  = ./lua/monitors.lua;
-        "hypr/rules.lua".source     = ./lua/rules.lua;
-        "hypr/binds.lua".source     = ./lua/binds.lua;
+        "hypr/monitors.lua".source = ./lua/monitors.lua;
+        "hypr/rules.lua".source = ./lua/rules.lua;
+        "hypr/binds.lua".source = ./lua/binds.lua;
 
         "hypr/icons" = {
           source = ./icons;

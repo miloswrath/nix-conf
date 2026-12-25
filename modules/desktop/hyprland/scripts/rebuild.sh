@@ -51,4 +51,4 @@ sudo nixos-rebuild switch --flake "$flake#Default"
 # git restore --staged "$flake"/hosts/Default/hardware-configuration.nix &>/dev/null
 
 echo
-read -rsn1 -p"$(echo -e "${GREEN}Press any key to continue${NC}")"
+read -rsk1 "?$(echo -e "${GREEN}Press any key to continue${NC}")"

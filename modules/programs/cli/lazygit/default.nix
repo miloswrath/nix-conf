@@ -1,38 +1,14 @@
-{pkgs, ...}: let
-  fromYAML = f: let
-    jsonFile =
-      pkgs.runCommand "lazygit yaml to attribute set" {nativeBuildInputs = [pkgs.jc];} # bash
-      
-      ''
-        jc --yaml < "${f}" > "$out"
-      '';
-  in
-    builtins.elemAt (builtins.fromJSON (builtins.readFile jsonFile)) 0;
-in {
+{...}: {
   home-manager.sharedModules = [
-    (_: {
+    ({config, ...}: {
       home.shellAliases = {
         lg = "lazygit";
       };
+      # The second file has the colours and follows the wallpaper, see modules/themes/dynamic
+      home.sessionVariables.LG_CONFIG_FILE = "${config.xdg.configHome}/lazygit/config.yml,${config.xdg.stateHome}/theme/current/lazygit.yml";
       programs.lazygit = {
         enable = true;
         settings = {
-          gui = let
-            themeConfig = fromYAML (pkgs.fetchFromGitHub {
-                owner = "catppuccin";
-                repo = "lazygit";
-                rev = "d3c95a67ea3f778f7705d8ef814f87ac5213436d";
-                sha256 = "01vhir6243k9wfvlgadv7wsc2s9yb92l67piqsl1dm6kwlhshr3g";
-              }
-              + "/themes/mocha/blue.yml");
-          in
-            (builtins.removeAttrs themeConfig ["authorColors"])
-            // {
-              theme = themeConfig.theme // {inherit (themeConfig) authorColors;};
-            };
-          # gui = fromYAML (
-          #   pkgs.catppuccin + "/lazygit/themes/blue.yml"
-          # );
           git = {
             overrideGpg = true;
           };

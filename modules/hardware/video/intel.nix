@@ -3,8 +3,64 @@
   lib,
   pkgs,
   defaultPowerProfile,
+  username,
+  intelGpuCapMHz,
+  intelGpuStepMHz,
   ...
-}: {
+}: let
+  gpuCap = pkgs.writeShellApplication {
+    name = "intel-gpu-cap";
+    text = ''
+      # Only the boot iGPU's render GT. Meteor Lake has a separate media GT.
+      for card in /sys/class/drm/card[0-9]*; do
+        gt="$card/gt/gt0"
+        [[ -e "$gt/rps_max_freq_mhz" && -e "$card/device/boot_vga" ]] || continue
+        [[ $(<"$card/device/boot_vga") == 1 && $(<"$card/device/vendor") == 0x8086 ]] || continue
+        low=$(<"$gt/rps_min_freq_mhz")
+        high=$(<"$gt/rps_RP0_freq_mhz")
+        current=$(<"$gt/rps_max_freq_mhz")
+        step=${toString intelGpuStepMHz}
+        case "$1" in
+          status) echo "$current $low $high $step"; exit 0 ;;
+          reset) target=${toString intelGpuCapMHz} ;;
+          up) target=$((current + step)) ;;
+          down) target=$((current - step)) ;;
+          *) exit 2 ;;
+        esac
+        if ((target < low)); then target=$low; fi
+        if ((target > high)); then target=$high; fi
+        # i915 can request boost independently of the soft maximum.
+        echo "$target" > "$gt/rps_max_freq_mhz"
+        echo "$target" > "$gt/rps_boost_freq_mhz"
+        exit 0
+      done
+      exit 1
+    '';
+  };
+in {
+  # i915 is loaded in the initrd. Check both limits after boot and after
+  # adjusting the Battery panel with intel-gpu-cap status and gt0/rps_boost_freq_mhz.
+  systemd.services.intel-gpu-cap = {
+    description = "Set the Intel graphics frequency ceiling";
+    wantedBy = ["multi-user.target"];
+    unitConfig.ConditionPathExistsGlob = "/sys/class/drm/card*/gt/gt0/rps_max_freq_mhz";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe gpuCap} reset";
+      RemainAfterExit = true;
+    };
+  };
+
+  security.sudo.extraRules = [
+    {
+      users = [username];
+      commands = map (action: {
+        command = "${lib.getExe gpuCap} ${action}";
+        options = ["NOPASSWD"];
+      }) ["up" "down" "reset"];
+    }
+  ];
+
   boot.kernelParams = [
     "intel_pstate=active"
     "i915.enable_guc=3" # Enable GuC/HuC firmware loading for i915 (primary driver for Meteor Lake iGPU)
@@ -60,6 +116,7 @@
 
   # System-wide tools
   environment.systemPackages = with pkgs; [
+    gpuCap
     intel-gpu-tools # intel_gpu_top for iGPU thermal/freq monitoring
   ];
 
