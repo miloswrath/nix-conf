@@ -67,3 +67,4 @@ hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$"
 hl.window_rule({ name = "float-blueman",     match = { class = "^(blueman-manager|.blueman-manager-wrapped)$" },  float = true })
 hl.window_rule({ name = "float-nm",          match = { class = "^(nm-applet|nm-connection-editor)$" },            float = true })
 hl.window_rule({ name = "float-polkit",      match = { class = "^(org.kde.polkit-kde-authentication-agent-1)$" }, float = true })
+hl.window_rule({ name = "float-calendar",    match = { class = "^(org.quickshell)$", title = "^(Calendar - .*)$" }, float = true, center = true, size = "560 520" })

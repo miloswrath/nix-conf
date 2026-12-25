@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.modules.background
 import qs.modules.bar
+import qs.modules.calendar
 import qs.modules.dashboard
 import qs.modules.launcher
 import qs.modules.lock
@@ -61,6 +62,12 @@ ShellRoot {
     Center {}
     Lock {}
 
+    LazyLoader {
+        active: Ui.calendarDay !== ""
+
+        DayEditor {}
+    }
+
     GlobalShortcut {
         appid: "qs-solo"
         name: "launcher"
@@ -87,6 +94,10 @@ ShellRoot {
 
         function notifications(): void {
             Ui.toggleNotifications();
+        }
+
+        function calendar(): void {
+            Ui.openDay(Calendar.key(new Date()));
         }
 
         function dashboard(tab: int): void {

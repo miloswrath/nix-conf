@@ -10,6 +10,8 @@ Singleton {
     property bool launcherOpen: false
     property string launcherMode: "apps"
     property bool notificationsOpen: false
+    // Day open in the calendar editor, YYYY-MM-DD
+    property string calendarDay: ""
 
     function toggleLauncher(mode: string): void {
         if (launcherOpen && launcherMode === mode) {
@@ -19,6 +21,12 @@ Singleton {
         notificationsOpen = false;
         launcherMode = mode;
         launcherOpen = true;
+    }
+
+    // Closing it first moves the window to the current workspace
+    function openDay(day: string): void {
+        calendarDay = "";
+        calendarDay = day;
     }
 
     function toggleNotifications(): void {

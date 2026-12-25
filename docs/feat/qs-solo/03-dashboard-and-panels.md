@@ -64,9 +64,10 @@ New module: `modules/programs/misc/docker`, replacing the commented-out block in
 
 ## Later features
 
-- **Calendar editor:** expand a day to add tasks and meetings, saved as local `.ics` files. It will add its own service for reading events and marking days in the month view.
+- **Google Calendar:** prepared, see [Part 4](04-google-calendar.md).
 - **Replacing rofi and wlogout:** emoji, games, music, clipboard and power menu.
 
 ## Decided
 
+- Calendar tasks are Markdown, one note per day in `~/notes/calendar`, instead of `.ics` files. `- [ ]` lines are the tasks. The editor is a window of the shell itself, so it opens at once and always has the theme's colours.
 - The media tab has no audio visualiser. It would add constant motion.

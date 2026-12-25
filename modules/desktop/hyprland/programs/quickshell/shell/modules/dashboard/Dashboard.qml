@@ -36,6 +36,16 @@ Scope {
         }
     }
 
+    // Out of the way of the calendar editor
+    Connections {
+        function onCalendarDayChanged(): void {
+            if (Ui.calendarDay !== "")
+                root.open = false;
+        }
+
+        target: Ui
+    }
+
     Timer {
         id: openTimer
 

@@ -31,6 +31,8 @@
       done
     '';
   };
+  # One Markdown note per day, YYYY-MM-DD.md. Can point into an Obsidian vault.
+  calendarPath = "/home/${username}/notes/calendar";
 in {
   # Lockscreen, see shell/modules/lock/LockContext.qml. The password service
   # must not include the fingerprint reader, it would block until that times out.
@@ -52,6 +54,9 @@ in {
         if live
         then config.lib.file.mkOutOfStoreSymlink repoPath
         else ./shell;
+
+      # The shell can only watch for new notes in a folder that exists
+      systemd.user.tmpfiles.rules = ["d ${calendarPath}"];
 
       systemd.user.services.qs-wallpaper-thumbnails = {
         Unit = {
@@ -85,6 +90,7 @@ in {
             "QT_QPA_PLATFORM=wayland"
             "QS_ICON_THEME=Papirus-Dark"
             "QS_SOLO_WALLPAPERS=${wallpaperDir}"
+            "QS_SOLO_CALENDAR=${calendarPath}"
           ];
           StateDirectory = "qs-solo";
           CacheDirectory = "qs-solo/lyrics";

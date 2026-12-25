@@ -52,6 +52,7 @@
     ../../modules/programs/misc/nix-ld
     ../../modules/programs/misc/virt-manager
     ../../modules/programs/misc/calcurse
+    ../../modules/programs/misc/google-calendar
     ../../modules/programs/misc/docker
     #../../modules/programs/misc/rstudio
     ../../modules/programs/misc/openconnect-sso
