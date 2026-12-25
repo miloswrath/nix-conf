@@ -62,6 +62,8 @@
       # System configuration
       videoDriver = "intel"; # CHOOSE YOUR GPU DRIVERS (nvidia, amdgpu or intel)
       defaultPowerProfile = "power-saver"; # power-saver, balanced, performance (Intel power profiles)
+      intelGpuCapMHz = 1800;
+      intelGpuStepMHz = 100;
       hostname = "zaddy"; # CHOOSE A HOSTNAME HERE
       locale = "en_US.UTF-8"; # CHOOSE YOUR LOCALE
       timezone = "America/Chicago"; # Fallback timezone; detected automatically at boot (skipped on VPN)
